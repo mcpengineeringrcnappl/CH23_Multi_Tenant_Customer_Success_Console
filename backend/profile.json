@@ -1,0 +1,204 @@
+{
+  "chapter": 23,
+  "title": "Multi-Tenant Customer Success Console",
+  "concept": "Multi-Tenancy, Governance, Data Protection and Integration Operations",
+  "domain": "SaaS Business Operations",
+  "policy": "Enforce tenant isolation at every layer include data residency, retention, deletion and support-access controls.",
+  "entities": [
+    "Tenant",
+    "customer account",
+    "entitlement",
+    "retention policy",
+    "audit event"
+  ],
+  "capabilities": [
+    {
+      "name": "retention_request",
+      "description": "Prepare a tenant retention preview after checking entitlement, residency, minimum retention, and legal hold; no deletion occurs.",
+      "server": "primary",
+      "output_model": "RetentionRequestResult",
+      "parameter_schema": {"type": "object", "properties": {"retention_days": {"type": "integer", "default": 30, "minimum": 1, "maximum": 3650}, "region": {"type": "string", "default": "EU", "enum": ["EU", "US"]}}, "additionalProperties": false},
+      "example_parameters": {"retention_days": 30, "region": "EU"}
+    },
+    {
+      "name": "tenant_aware_resource_lookup",
+      "description": "Retrieve a minimal pseudonymous account reference and governance context within the authorized workspace.",
+      "server": "primary",
+      "output_model": "TenantResourceResult",
+      "parameter_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+      "example_parameters": {}
+    },
+    {
+      "name": "entitlement_reporting",
+      "description": "Report whether a fixed published tenant entitlement is granted; do not reveal other tenants' grants.",
+      "server": "primary",
+      "output_model": "EntitlementResult",
+      "parameter_schema": {"type": "object", "properties": {"entitlement": {"type": "string", "default": "context.read", "enum": ["context.read", "retention.request", "account.admin"]}}, "additionalProperties": false},
+      "example_parameters": {"entitlement": "context.read"}
+    },
+    {
+      "name": "integration_health",
+      "description": "Return explicitly simulated identity, billing, and support integration statuses; no live probes are made.",
+      "server": "primary",
+      "output_model": "IntegrationHealthResult",
+      "parameter_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+      "example_parameters": {}
+    }
+  ],
+  "servers": [
+    "primary"
+  ],
+  "read_only": false,
+  "workflow": "tenancy-review",
+  "records": [
+    {
+      "id": "c2c95307-7b02-4675-9623-4e966f269198",
+      "workspace": "workspace-east",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Tenant / synthetic alpha",
+      "kind": "Tenant",
+      "data": {
+        "account": "Customer pseudonym A",
+        "minimum_retention_days": 30,
+        "residency": "EU",
+        "legal_hold": false,
+        "entitlements": [
+          "context.read",
+          "retention.request"
+        ]
+      }
+    },
+    {
+      "id": "2bdb0f5f-9b69-49ab-9fa3-d45cc7ebf078",
+      "workspace": "workspace-east",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Tenant / synthetic beta",
+      "kind": "Tenant",
+      "data": {
+        "account": "Customer pseudonym A",
+        "minimum_retention_days": 30,
+        "residency": "EU",
+        "legal_hold": false,
+        "entitlements": [
+          "context.read",
+          "retention.request"
+        ]
+      }
+    },
+    {
+      "id": "d2a67d37-ff45-4fa6-96b9-0024d92e8279",
+      "workspace": "workspace-west",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Tenant / synthetic alpha",
+      "kind": "Tenant",
+      "data": {
+        "account": "Customer pseudonym A",
+        "minimum_retention_days": 30,
+        "residency": "EU",
+        "legal_hold": false,
+        "entitlements": [
+          "context.read",
+          "retention.request"
+        ]
+      }
+    },
+    {
+      "id": "35c9fcb3-19ab-4e51-b886-4b3385ab6bb3",
+      "workspace": "workspace-west",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Tenant / synthetic beta",
+      "kind": "Tenant",
+      "data": {
+        "account": "Customer pseudonym A",
+        "minimum_retention_days": 30,
+        "residency": "EU",
+        "legal_hold": false,
+        "entitlements": [
+          "context.read",
+          "retention.request"
+        ]
+      }
+    }
+  ],
+  "example_parameters": {
+    "retention_days": 30,
+    "region": "EU",
+    "entitlement": "context.read"
+  },
+  "denied_parameters": {
+    "retention_days": 30,
+    "region": "US"
+  },
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "retention_days": {
+        "type": "integer",
+        "default": 30,
+        "minimum": 1,
+        "maximum": 3650
+      },
+      "region": {
+        "type": "string",
+        "default": "EU",
+        "maxLength": 1000,
+        "enum": [
+          "EU",
+          "US"
+        ]
+      },
+      "entitlement": {
+        "type": "string",
+        "default": "context.read",
+        "enum": ["context.read", "retention.request", "account.admin"]
+      }
+    },
+    "additionalProperties": false
+  },
+  "record_schema": {
+    "type": "object",
+    "properties": {
+      "account": {
+        "type": "string"
+      },
+      "minimum_retention_days": {
+        "type": "integer"
+      },
+      "residency": {
+        "type": "string"
+      },
+      "legal_hold": {
+        "type": "boolean"
+      },
+      "entitlements": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "account",
+      "minimum_retention_days",
+      "residency",
+      "legal_hold",
+      "entitlements"
+    ]
+  },
+  "ui_port": 5196,
+  "api_port": 8023,
+  "accent": "#745381",
+  "personas": [
+    "Customer success manager",
+    "tenant admin",
+    "privacy officer"
+  ],
+  "limitations": [
+    "Synthetic fixtures only; no external-system operation, professional decision or compliance certification.",
+    "Public local demo identities are not production authentication."
+  ]
+}
